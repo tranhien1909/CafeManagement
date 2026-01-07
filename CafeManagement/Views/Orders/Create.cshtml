@@ -1,0 +1,159 @@
+@model CafeManagement.Models.Order
+@{
+    ViewData["Title"] = "Create Order";
+    var tables = ViewBag.Tables as List<CafeManagement.Models.Table>;
+    var menuItems = ViewBag.MenuItems as List<CafeManagement.Models.MenuItem>;
+}
+
+<div class="fade-in">
+    <h2 class="mb-4"><i class="fas fa-plus-circle me-2"></i>Create New Order</h2>
+
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+    <form asp-action="Create" method="post" id="orderForm">
+        @Html.AntiForgeryToken()
+        <div class="row">
+            <div class="col-md-8">
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="fas fa-utensils me-2"></i>Select Items</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="menuItemsContainer">
+                            @if (menuItems != null && menuItems.Any())
+                            {
+                                @foreach (var category in menuItems.GroupBy(m => m.Category?.Name ?? "Other"))
+                                {
+                                    <div class="mb-4">
+                                        <h6 class="text-primary mb-3">
+                                            <i class="fas fa-tag me-2"></i>@category.Key
+                                        </h6>
+                                        <div class="row">
+                                            @foreach (var item in category)
+                                            {
+                                                <div class="col-md-6 mb-3">
+                                                    <div class="card menu-item-card">
+                                                        <div class="card-body">
+                                                            <div class="d-flex justify-content-between align-items-start">
+                                                                <div class="flex-grow-1">
+                                                                    <h6 class="mb-1">@item.Name</h6>
+                                                                    <p class="text-muted small mb-2">@item.Description</p>
+                                                                    <strong class="text-primary">@string.Format("{0:N0}", item.Price) đ</strong>
+                                                                </div>
+                                                                <div class="ms-3">
+                                                                    <div class="form-check">
+                                                                        <input type="checkbox" name="menuItemIds" value="@item.Id" id="item_@item.Id" class="form-check-input menu-item-check" />
+                                                                        <label class="form-check-label" for="item_@item.Id"></label>
+                                                                    </div>
+                                                                    <input type="number" name="quantities" value="1" min="1" class="form-control form-control-sm mt-2 quantity-input" style="width: 70px; display: none;" data-item-id="@item.Id" />
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            }
+                                        </div>
+                                    </div>
+                                }
+                            }
+                            else
+                            {
+                                <div class="alert alert-warning">
+                                    <i class="fas fa-exclamation-triangle me-2"></i>No items in menu. Please add items to menu first.
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="fas fa-info-circle me-2"></i>Order Information</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label asp-for="TableId" class="form-label">Table</label>
+                            <select asp-for="TableId" class="form-select" required>
+                                <option value="">-- Select Table --</option>
+                                @if (tables != null)
+                                {
+                                    @foreach (var table in tables)
+                                    {
+                                        <option value="@table.Id">
+                                            @table.TableNumber - @table.Status (@table.Capacity guests)
+                                        </option>
+                                    }
+                                }
+                            </select>
+                            <span asp-validation-for="TableId" class="text-danger"></span>
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="Notes" class="form-label">Notes</label>
+                            <textarea asp-for="Notes" class="form-control" rows="3"></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="Discount" class="form-label">Discount</label>
+                            <input asp-for="Discount" type="number" class="form-control" value="0" min="0" />
+                        </div>
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary btn-lg" id="submitBtn">
+                                <i class="fas fa-check me-2"></i>Create Order
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<script>
+    // Show/hide quantity input when selecting items
+    document.querySelectorAll('.menu-item-check').forEach(checkbox => {
+        checkbox.addEventListener('change', function() {
+            const itemId = this.value;
+            const quantityInput = document.querySelector(`.quantity-input[data-item-id="${itemId}"]`);
+            if (quantityInput) {
+                if (this.checked) {
+                    quantityInput.style.display = 'block';
+                } else {
+                    quantityInput.style.display = 'none';
+                    quantityInput.value = 1;
+                }
+            }
+        });
+    });
+
+    // Validate form before submit
+    document.getElementById('orderForm')?.addEventListener('submit', function(e) {
+        const tableSelect = document.querySelector('select[name="TableId"]');
+        const checkedItems = document.querySelectorAll('.menu-item-check:checked');
+        
+        if (!tableSelect || tableSelect.value === '' || tableSelect.value === '0') {
+            e.preventDefault();
+            alert('Please select a table!');
+            return false;
+        }
+        
+        if (checkedItems.length === 0) {
+            e.preventDefault();
+            alert('Please select at least one item!');
+            return false;
+        }
+        
+        // Ensure each selected item has valid quantity
+        let hasError = false;
+        checkedItems.forEach(checkbox => {
+            const itemId = checkbox.value;
+            const quantityInput = document.querySelector(`.quantity-input[data-item-id="${itemId}"]`);
+            if (quantityInput && (!quantityInput.value || parseInt(quantityInput.value) < 1)) {
+                quantityInput.value = 1;
+            }
+        });
+        
+        return true;
+    });
+</script>
+
+

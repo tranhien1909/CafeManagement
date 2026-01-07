@@ -1,0 +1,91 @@
+@model IEnumerable<CafeManagement.Models.Inventory>
+@{
+    ViewData["Title"] = "Báo cáo kho";
+    var lowStock = ViewBag.LowStock as List<CafeManagement.Models.Inventory>;
+}
+
+<div class="fade-in">
+    <h2 class="mb-4"><i class="fas fa-boxes me-2"></i>Báo cáo kho hàng</h2>
+
+    @if (lowStock != null && lowStock.Any())
+    {
+        <div class="alert alert-warning mb-4">
+            <i class="fas fa-exclamation-triangle me-2"></i>
+            <strong>Cảnh báo:</strong> Có @lowStock.Count mặt hàng sắp hết.
+        </div>
+    }
+
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="stat-card stat-info">
+                <div class="stat-icon text-info">
+                    <i class="fas fa-boxes"></i>
+                </div>
+                <div class="stat-value text-info">@Model.Count()</div>
+                <div class="stat-label">Tổng mặt hàng</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card stat-warning">
+                <div class="stat-icon text-warning">
+                    <i class="fas fa-exclamation-triangle"></i>
+                </div>
+                <div class="stat-value text-warning">@(lowStock?.Count ?? 0)</div>
+                <div class="stat-label">Sắp hết</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card stat-success">
+                <div class="stat-icon text-success">
+                    <i class="fas fa-dollar-sign"></i>
+                </div>
+                <div class="stat-value text-success">@string.Format("{0:N0}", Model.Sum(i => i.TotalValue)) đ</div>
+                <div class="stat-label">Tổng giá trị</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Tên hàng</th>
+                            <th>Danh mục</th>
+                            <th>Số lượng</th>
+                            <th>Đơn giá</th>
+                            <th>Tổng giá trị</th>
+                            <th>Trạng thái</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr class="@(item.Quantity <= item.MinimumStock ? "table-warning" : "")">
+                                <td><strong>@item.ItemName</strong></td>
+                                <td>@item.Category</td>
+                                <td>@item.Quantity @item.Unit</td>
+                                <td>@string.Format("{0:N0}", item.UnitPrice) đ</td>
+                                <td><strong>@string.Format("{0:N0}", item.TotalValue) đ</strong></td>
+                                <td>
+                                    @if (item.Quantity <= item.MinimumStock)
+                                    {
+                                        <span class="badge bg-warning">Sắp hết</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-success">Đủ</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+

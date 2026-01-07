@@ -1,0 +1,84 @@
+@model IEnumerable<CafeManagement.Models.Reservation>
+@{
+    ViewData["Title"] = "Manage Reservations";
+}
+
+<div class="fade-in">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="fas fa-calendar-check me-2"></i>Manage Reservations</h2>
+        <a asp-action="Create" class="btn btn-primary">
+            <i class="fas fa-plus me-2"></i>Create Reservation
+        </a>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Customer Name</th>
+                            <th>Phone</th>
+                            <th>Table</th>
+                            <th>Date & Time</th>
+                            <th>Guests</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var reservation in Model)
+                        {
+                            <tr>
+                                <td><strong>@reservation.CustomerName</strong></td>
+                                <td>@reservation.CustomerPhone</td>
+                                <td>@reservation.Table?.TableNumber</td>
+                                <td>@reservation.ReservationDate.ToString("dd/MM/yyyy") @reservation.ReservationTime.ToString(@"hh\:mm")</td>
+                                <td>@reservation.NumberOfGuests guests</td>
+                                <td>
+                                    <span class="badge @(reservation.Status == "Confirmed" ? "bg-success" : reservation.Status == "Pending" ? "bg-warning" : "bg-secondary")">
+                                        @reservation.Status
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="btn-group">
+                                        <button type="button" class="btn btn-sm btn-info dropdown-toggle" data-bs-toggle="dropdown">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <ul class="dropdown-menu">
+                                            <li><a class="dropdown-item" href="#" onclick="updateStatus(@reservation.Id, 'Confirmed')">Confirm</a></li>
+                                            <li><a class="dropdown-item" href="#" onclick="updateStatus(@reservation.Id, 'Completed')">Completed</a></li>
+                                            <li><a class="dropdown-item" href="#" onclick="updateStatus(@reservation.Id, 'Cancelled')">Cancel</a></li>
+                                        </ul>
+                                    </div>
+                                    <form asp-action="Delete" asp-route-id="@reservation.Id" method="post" class="d-inline"
+                                          onsubmit="return confirm('Are you sure you want to delete this reservation?');">
+                                        <button type="submit" class="btn btn-sm btn-danger">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<form asp-action="UpdateStatus" method="post" id="statusForm" style="display:none;">
+    <input type="hidden" name="id" id="reservationId" />
+    <input type="hidden" name="status" id="reservationStatus" />
+</form>
+
+<script>
+    function updateStatus(id, status) {
+        document.getElementById('reservationId').value = id;
+        document.getElementById('reservationStatus').value = status;
+        document.getElementById('statusForm').submit();
+    }
+</script>
+
+
+

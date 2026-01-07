@@ -1,0 +1,146 @@
+@model CafeManagement.Models.Payment
+@{
+    ViewData["Title"] = "Payment";
+    var order = ViewBag.Order as CafeManagement.Models.Order;
+}
+
+<div class="fade-in">
+    <h2 class="mb-4"><i class="fas fa-money-bill-wave me-2"></i>Payment</h2>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Order Information</h5>
+                </div>
+                <div class="card-body">
+                    @if (order != null)
+                    {
+                        <p><strong>Order Number:</strong> @order.OrderNumber</p>
+                        <p><strong>Table:</strong> @order.Table?.TableNumber</p>
+                        <p><strong>Created Time:</strong> @order.CreatedAt.ToString("dd/MM/yyyy HH:mm")</p>
+                        <hr />
+                        <h6 class="mb-3">Ordered Items</h6>
+                        <div class="table-responsive">
+                            <table class="table table-sm mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Item</th>
+                                        <th class="text-center">Qty</th>
+                                        <th class="text-end">Unit Price</th>
+                                        <th class="text-end">Total</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in order.OrderItems)
+                                    {
+                                        <tr>
+                                            <td>@item.MenuItem?.Name</td>
+                                            <td class="text-center">@item.Quantity</td>
+                                            <td class="text-end">@string.Format("{0:N0}", item.UnitPrice)</td>
+                                            <td class="text-end">@string.Format("{0:N0}", item.TotalPrice)</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                                <tfoot>
+                                    <tr>
+                                        <td colspan="3" class="text-end"><strong>Subtotal</strong></td>
+                                        <td class="text-end">@string.Format("{0:N0}", order.SubTotal)</td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="3" class="text-end"><strong>Tax</strong></td>
+                                        <td class="text-end">@string.Format("{0:N0}", order.Tax)</td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="3" class="text-end"><strong>Discount</strong></td>
+                                        <td class="text-end">@string.Format("{0:N0}", order.Discount)</td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="3" class="text-end"><strong>Total Payment</strong></td>
+                                        <td class="text-end text-primary h5 mb-0">@string.Format("{0:N0}", order.Total)</td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Payment Information</h5>
+                </div>
+                <div class="card-body">
+                    <form asp-action="Create" method="post" id="paymentForm">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" asp-for="OrderId" value="@order?.Id" />
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                        <div class="mb-3">
+                            <label asp-for="PaymentMethod" class="form-label">Payment Method</label>
+                            <select asp-for="PaymentMethod" class="form-select" required>
+                                <option value="Cash">Cash</option>
+                                <option value="Card">Card</option>
+                                <option value="Digital Wallet">Digital Wallet</option>
+                                <option value="Bank Transfer">Bank Transfer</option>
+                            </select>
+                            <span asp-validation-for="PaymentMethod" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Amount" class="form-label">Amount</label>
+                            <input asp-for="Amount" type="number" class="form-control" value="@(order?.Total ?? 0)" required />
+                            <span asp-validation-for="Amount" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Notes" class="form-label">Notes</label>
+                            <textarea asp-for="Notes" class="form-control" rows="3"></textarea>
+                            <span asp-validation-for="Notes" class="text-danger"></span>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-success btn-lg" id="submitPaymentBtn">
+                                <i class="fas fa-check me-2"></i>Confirm Payment
+                            </button>
+                            <a asp-controller="Orders" asp-action="Details" asp-route-id="@(order?.Id ?? 0)" class="btn btn-secondary">
+                                <i class="fas fa-times me-2"></i>Hủy
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Validate payment form
+    document.getElementById('paymentForm')?.addEventListener('submit', function(e) {
+        const orderId = document.querySelector('input[name="OrderId"]')?.value;
+        const amount = document.querySelector('input[name="Amount"]')?.value;
+        const paymentMethod = document.querySelector('select[name="PaymentMethod"]')?.value;
+        
+        if (!orderId || orderId === '0') {
+            e.preventDefault();
+            alert('Error: Order not found!');
+            return false;
+        }
+        
+        if (!amount || parseFloat(amount) <= 0) {
+            e.preventDefault();
+            alert('Please enter a valid amount!');
+            return false;
+        }
+        
+        if (!paymentMethod) {
+            e.preventDefault();
+            alert('Please select payment method!');
+            return false;
+        }
+        
+        return confirm('Confirm payment for this order?');
+    });
+</script>
+
+

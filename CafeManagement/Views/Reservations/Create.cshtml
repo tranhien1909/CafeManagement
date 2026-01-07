@@ -1,0 +1,99 @@
+@model CafeManagement.Models.Reservation
+@{
+    ViewData["Title"] = "Tạo đặt bàn";
+    var tables = ViewBag.Tables as List<CafeManagement.Models.Table>;
+}
+
+<div class="fade-in">
+    <h2 class="mb-4"><i class="fas fa-plus me-2"></i>Tạo đặt bàn</h2>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Thông tin đặt bàn</h5>
+                </div>
+                <div class="card-body">
+                    <form asp-action="Create" method="post">
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="CustomerName" class="form-label">Tên khách hàng</label>
+                                <input asp-for="CustomerName" class="form-control" required />
+                                <span asp-validation-for="CustomerName" class="text-danger"></span>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="CustomerPhone" class="form-label">Số điện thoại</label>
+                                <input asp-for="CustomerPhone" class="form-control" required />
+                                <span asp-validation-for="CustomerPhone" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="CustomerEmail" class="form-label">Email</label>
+                            <input asp-for="CustomerEmail" type="email" class="form-control" />
+                            <span asp-validation-for="CustomerEmail" class="text-danger"></span>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="TableId" class="form-label">Bàn</label>
+                                <select asp-for="TableId" class="form-select" required>
+                                    <option value="">-- Chọn bàn --</option>
+                                    @if (tables != null)
+                                    {
+                                        @foreach (var table in tables)
+                                        {
+                                            <option value="@table.Id">@table.TableNumber - @table.Status (@table.Capacity người)</option>
+                                        }
+                                    }
+                                </select>
+                                <span asp-validation-for="TableId" class="text-danger"></span>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="NumberOfGuests" class="form-label">Số khách</label>
+                                <input asp-for="NumberOfGuests" type="number" class="form-control" value="2" min="1" required />
+                                <span asp-validation-for="NumberOfGuests" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="ReservationDate" class="form-label">Ngày đặt</label>
+                                <input asp-for="ReservationDate" type="date" class="form-control" required />
+                                <span asp-validation-for="ReservationDate" class="text-danger"></span>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="ReservationTime" class="form-label">Giờ đặt</label>
+                                <input asp-for="ReservationTime" type="time" class="form-control" required />
+                                <span asp-validation-for="ReservationTime" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="SpecialRequests" class="form-label">Yêu cầu đặc biệt</label>
+                            <textarea asp-for="SpecialRequests" class="form-control" rows="3"></textarea>
+                            <span asp-validation-for="SpecialRequests" class="text-danger"></span>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save me-2"></i>Lưu
+                            </button>
+                            <a asp-action="Index" class="btn btn-secondary">
+                                <i class="fas fa-times me-2"></i>Hủy
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+

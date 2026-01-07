@@ -1,0 +1,88 @@
+@model IEnumerable<CafeManagement.Models.Order>
+@{
+    ViewData["Title"] = "Manage Orders";
+}
+
+<div class="fade-in">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="fas fa-shopping-cart me-2"></i>Manage Orders</h2>
+        <a asp-action="Create" class="btn btn-primary">
+            <i class="fas fa-plus me-2"></i>Create New Order
+        </a>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Order Number</th>
+                            <th>Table</th>
+                            <th>Staff</th>
+                            <th>Status</th>
+                            <th>Total</th>
+                            <th>Created Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var order in Model)
+                        {
+                            <tr>
+                                <td><strong>@order.OrderNumber</strong></td>
+                                <td>@order.Table?.TableNumber</td>
+                                <td>@order.User?.FullName</td>
+                                <td>
+                                    <span class="badge order-status-@order.Status.ToLower()">@order.Status</span>
+                                </td>
+                                <td><strong>@string.Format("{0:N0}", order.Total)</strong></td>
+                                <td>@order.CreatedAt.ToString("dd/MM/yyyy HH:mm")</td>
+                                <td>
+                                    <a asp-action="Details" asp-route-id="@order.Id" class="btn btn-sm btn-info">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                    @if (order.Status != "Completed" && order.Status != "Cancelled")
+                                    {
+                                        <div class="btn-group">
+                                            <button type="button" class="btn btn-sm btn-warning dropdown-toggle" data-bs-toggle="dropdown">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                            <ul class="dropdown-menu">
+                                                <li><a class="dropdown-item" href="#" onclick="updateStatus(@order.Id, 'Preparing')">Preparing</a></li>
+                                                <li><a class="dropdown-item" href="#" onclick="updateStatus(@order.Id, 'Ready')">Ready</a></li>
+                                                <li><a class="dropdown-item" href="#" onclick="updateStatus(@order.Id, 'Served')">Served</a></li>
+                                                <li><a class="dropdown-item" href="#" onclick="updateStatus(@order.Id, 'Completed')">Completed</a></li>
+                                            </ul>
+                                        </div>
+                                        <form asp-action="Cancel" asp-route-id="@order.Id" method="post" class="d-inline" onsubmit="return confirm('Are you sure you want to cancel this order?');">
+                                            <button type="submit" class="btn btn-sm btn-danger">
+                                                <i class="fas fa-times"></i>
+                                            </button>
+                                        </form>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<form asp-action="UpdateStatus" method="post" id="statusForm" style="display:none;">
+    <input type="hidden" name="id" id="orderId" />
+    <input type="hidden" name="status" id="orderStatus" />
+</form>
+
+<script>
+    function updateStatus(id, status) {
+        document.getElementById('orderId').value = id;
+        document.getElementById('orderStatus').value = status;
+        document.getElementById('statusForm').submit();
+    }
+</script>
+
+
+

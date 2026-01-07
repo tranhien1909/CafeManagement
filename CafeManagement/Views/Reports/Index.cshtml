@@ -1,0 +1,82 @@
+@model IEnumerable<CafeManagement.Models.Report>
+@{
+    ViewData["Title"] = "Báo cáo";
+}
+
+<div class="fade-in">
+    <h2 class="mb-4"><i class="fas fa-chart-bar me-2"></i>Báo cáo</h2>
+
+    <div class="row mb-4">
+        <div class="col-md-4 mb-3">
+            <a asp-action="Sales" class="text-decoration-none">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <div class="feature-title">Báo cáo doanh thu</div>
+                    <div class="feature-desc">Xem báo cáo doanh thu theo thời gian</div>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-4 mb-3">
+            <a asp-action="Daily" class="text-decoration-none">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-calendar-day"></i>
+                    </div>
+                    <div class="feature-title">Báo cáo ngày</div>
+                    <div class="feature-desc">Báo cáo hoạt động hôm nay</div>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-4 mb-3">
+            <a asp-action="Inventory" class="text-decoration-none">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-boxes"></i>
+                    </div>
+                    <div class="feature-title">Báo cáo kho</div>
+                    <div class="feature-desc">Báo cáo hàng tồn kho</div>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0">Lịch sử báo cáo</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Loại báo cáo</th>
+                            <th>Ngày</th>
+                            <th>Doanh thu</th>
+                            <th>Số đơn</th>
+                            <th>Lợi nhuận</th>
+                            <th>Người tạo</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var report in Model)
+                        {
+                            <tr>
+                                <td><strong>@report.ReportType</strong></td>
+                                <td>@report.ReportDate.ToString("dd/MM/yyyy")</td>
+                                <td><strong>@string.Format("{0:N0}", report.TotalRevenue) đ</strong></td>
+                                <td>@report.TotalOrders</td>
+                                <td><strong class="text-success">@string.Format("{0:N0}", report.Profit) đ</strong></td>
+                                <td>@report.CreatedByUser?.FullName</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+

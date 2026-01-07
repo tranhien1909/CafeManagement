@@ -1,0 +1,64 @@
+@{
+    ViewData["Title"] = "Cài đặt";
+}
+
+<div class="fade-in">
+    <h2 class="mb-4"><i class="fas fa-cog me-2"></i>Cài đặt</h2>
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-user me-2"></i>Thông tin tài khoản</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Tên đăng nhập:</strong> @ViewBag.Username</p>
+                    <p><strong>Họ tên:</strong> @ViewBag.FullName</p>
+                    <p><strong>Email:</strong> @ViewBag.Email</p>
+                    <p><strong>Vai trò:</strong> 
+                        <span class="badge @(ViewBag.Role == "Admin" ? "bg-danger" : "bg-primary")">
+                            @ViewBag.Role
+                        </span>
+                    </p>
+                    <hr>
+                    <a asp-controller="Users" asp-action="ChangePassword" class="btn btn-warning">
+                        <i class="fas fa-key me-2"></i>Đổi mật khẩu
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-palette me-2"></i>Giao diện</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Chế độ hiển thị:</strong></p>
+                    <div class="btn-group w-100" role="group">
+                        <button type="button" class="btn btn-outline-primary" onclick="setTheme('light')">
+                            <i class="fas fa-sun me-2"></i>Sáng
+                        </button>
+                        <button type="button" class="btn btn-outline-primary" onclick="setTheme('dark')">
+                            <i class="fas fa-moon me-2"></i>Tối
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function setTheme(theme) {
+        document.documentElement.setAttribute('data-theme', theme);
+        localStorage.setItem('theme', theme);
+        fetch('@Url.Action("UpdateTheme", "Settings")', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: 'theme=' + theme
+        });
+    }
+</script>
+
+
+

@@ -1,0 +1,84 @@
+@{
+    ViewData["Title"] = "Daily Report";
+    var orders = ViewBag.Orders as List<CafeManagement.Models.Order>;
+    var totalRevenue = ViewBag.TotalRevenue as decimal? ?? 0;
+    var totalOrders = ViewBag.TotalOrders as int? ?? 0;
+    var date = ViewBag.Date as DateTime? ?? DateTime.Today;
+}
+
+<div class="fade-in">
+    <h2 class="mb-4"><i class="fas fa-calendar-day me-2"></i>Daily Report: @date.ToString("dd/MM/yyyy")</h2>
+
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="stat-card stat-success">
+                <div class="stat-icon text-success">
+                    <i class="fas fa-dollar-sign"></i>
+                </div>
+                <div class="stat-value text-success">@string.Format("{0:N0}", totalRevenue)</div>
+                <div class="stat-label">Today's Revenue</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card stat-primary">
+                <div class="stat-icon text-primary">
+                    <i class="fas fa-shopping-cart"></i>
+                </div>
+                <div class="stat-value text-primary">@totalOrders</div>
+                <div class="stat-label">Today's Orders</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card stat-info">
+                <div class="stat-icon text-info">
+                    <i class="fas fa-users"></i>
+                </div>
+                <div class="stat-value text-info">@(orders?.Count ?? 0)</div>
+                <div class="stat-label">Total Orders</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0">Order Details</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Order Number</th>
+                            <th>Table</th>
+                            <th>Staff</th>
+                            <th>Status</th>
+                            <th>Total</th>
+                            <th>Time</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (orders != null)
+                        {
+                            @foreach (var order in orders)
+                            {
+                                <tr>
+                                    <td><strong>@order.OrderNumber</strong></td>
+                                    <td>@order.Table?.TableNumber</td>
+                                    <td>@order.User?.FullName</td>
+                                    <td>
+                                        <span class="badge order-status-@order.Status.ToLower()">@order.Status</span>
+                                    </td>
+                                    <td><strong>@string.Format("{0:N0}", order.Total)</strong></td>
+                                    <td>@order.CreatedAt.ToString("HH:mm")</td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+

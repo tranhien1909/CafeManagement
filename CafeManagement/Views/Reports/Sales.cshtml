@@ -1,0 +1,105 @@
+@{
+    ViewData["Title"] = "Báo cáo doanh thu";
+    var orders = ViewBag.Orders as List<CafeManagement.Models.Order>;
+    var totalRevenue = ViewBag.TotalRevenue as decimal? ?? 0;
+    var totalOrders = ViewBag.TotalOrders as int? ?? 0;
+    var startDate = ViewBag.StartDate as DateTime? ?? DateTime.Today.AddDays(-30);
+    var endDate = ViewBag.EndDate as DateTime? ?? DateTime.Now;
+}
+
+<div class="fade-in">
+    <h2 class="mb-4"><i class="fas fa-chart-line me-2"></i>Báo cáo doanh thu</h2>
+
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="mb-0">Lọc báo cáo</h5>
+        </div>
+        <div class="card-body">
+            <form method="post">
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Từ ngày</label>
+                        <input name="startDate" type="date" class="form-control" value="@startDate.ToString("yyyy-MM-dd")" />
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Đến ngày</label>
+                        <input name="endDate" type="date" class="form-control" value="@endDate.ToString("yyyy-MM-dd")" />
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">&nbsp;</label>
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="fas fa-search me-2"></i>Tìm kiếm
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="stat-card stat-success">
+                <div class="stat-icon text-success">
+                    <i class="fas fa-dollar-sign"></i>
+                </div>
+                <div class="stat-value text-success">@string.Format("{0:N0}", totalRevenue) đ</div>
+                <div class="stat-label">Tổng doanh thu</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card stat-primary">
+                <div class="stat-icon text-primary">
+                    <i class="fas fa-shopping-cart"></i>
+                </div>
+                <div class="stat-value text-primary">@totalOrders</div>
+                <div class="stat-label">Tổng số đơn</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card stat-info">
+                <div class="stat-icon text-info">
+                    <i class="fas fa-calculator"></i>
+                </div>
+                <div class="stat-value text-info">@string.Format("{0:N0}", totalOrders > 0 ? totalRevenue / totalOrders : 0) đ</div>
+                <div class="stat-label">Trung bình/đơn</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0">Chi tiết đơn hàng</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Mã đơn</th>
+                            <th>Bàn</th>
+                            <th>Ngày</th>
+                            <th>Tổng tiền</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (orders != null)
+                        {
+                            @foreach (var order in orders)
+                            {
+                                <tr>
+                                    <td><strong>@order.OrderNumber</strong></td>
+                                    <td>@order.Table?.TableNumber</td>
+                                    <td>@order.CreatedAt.ToString("dd/MM/yyyy HH:mm")</td>
+                                    <td><strong>@string.Format("{0:N0}", order.Total) đ</strong></td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
